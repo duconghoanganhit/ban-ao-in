@@ -2,227 +2,268 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kế hoạch mở shop áo POD trong 30 ngày | Bán Áo In</title>
-  <meta name="description" content="Kế hoạch toàn diện mở shop áo in theo yêu cầu (POD): tính tiền lời lỗ, tiến độ 30 ngày, con người, tâm lý khách hàng và thử thách mua hàng." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bán Áo In — Áo thun in theo yêu cầu, in cả 1 chiếc</title>
+  <meta name="description" content="Áo thun cotton in theo yêu cầu: chọn mẫu có sẵn hoặc tự thiết kế, thêm tên riêng. Thanh toán khi nhận hàng (COD), đổi size miễn phí 7 ngày, giao toàn quốc 3–6 ngày." />
+  <meta name="theme-color" content="#f7f4ee" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ec5013'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=Bungee&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shop.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#top" id="brand-link"><span class="brand-dot"></span>Bán Áo In</a>
-    <nav class="nav" aria-label="Mục lục">
-      <a href="#tien" id="nav-tien">Tiền</a>
-      <a href="#thoigian" id="nav-thoigian">Thời gian</a>
-      <a href="#connguoi" id="nav-connguoi">Con người</a>
-      <a href="#tamly" id="nav-tamly">Tâm lý</a>
-      <a href="#thuthach" id="nav-thuthach">Thử thách</a>
-    </nav>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".65" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></defs></svg>
+  <p class="announce" id="announce">Freeship đơn từ <b id="ann-free">499k</b> · Thanh toán khi nhận hàng · Đổi size miễn phí 7 ngày</p>
+
+  <header class="header">
+    <div class="wrap header-in">
+      <a href="#top" class="logo" id="logo"><span class="logo-dot"></span><span id="shop-name">Bán Áo In</span></a>
+      <nav class="menu" aria-label="Menu chính">
+        <a href="#mau-ao" id="menu-products">Mẫu áo</a>
+        <a href="#tu-thiet-ke" id="menu-studio">Tự thiết kế</a>
+        <a href="#danh-gia" id="menu-reviews">Đánh giá</a>
+        <a href="#hoi-dap" id="menu-faq">Hỏi đáp</a>
+      </nav>
+      <button class="cart-btn" id="open-cart" type="button" aria-label="Mở giỏ hàng">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z M9 7a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>Giỏ</span>
+        <b class="cart-count" id="cart-count">0</b>
+      </button>
+    </div>
   </header>
 
   <main id="top">
     <!-- HERO -->
     <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow">Kế hoạch nhanh · Print-on-Demand</p>
-        <h1>Mở shop áo in theo yêu cầu trong 30 ngày, vốn dưới 5 triệu.</h1>
-        <p class="lead">Không ôm hàng, không tồn kho. Khách đặt → xưởng in → giao tận tay. Trang này gom mọi thứ cần quyết định vào một chỗ: tiền, tốc độ, con người, tâm lý khách và những rào cản khiến khách bỏ giỏ.</p>
-        <div class="hero-stats">
-          <div class="stat"><span class="stat-num" id="hero-capital">4,5tr</span><span class="stat-label">Vốn khởi đầu</span></div>
-          <div class="stat"><span class="stat-num">Ngày 15</span><span class="stat-label">Đơn đầu tiên</span></div>
-          <div class="stat"><span class="stat-num" id="hero-breakeven">—</span><span class="stat-label">CPA tối đa / đơn</span></div>
+      <div class="hero-text">
+        <h1>Áo in câu chuyện của bạn.</h1>
+        <p class="hero-sub">Chọn mẫu có sẵn hoặc tự thiết kế, thêm tên riêng. In từ 1 chiếc, giao tận nhà, xem hàng rồi mới trả tiền.</p>
+        <div class="hero-cta">
+          <a class="btn btn-dark" href="#mau-ao" id="hero-shop">Xem mẫu áo</a>
+          <a class="btn btn-light" href="#tu-thiet-ke" id="hero-studio">Tự thiết kế</a>
         </div>
-        <a class="btn" href="#tien" id="hero-cta">Tính thử lời lỗ</a>
+        <ul class="trust">
+          <li><b>COD</b><span>Nhận hàng mới trả tiền</span></li>
+          <li><b>7 ngày</b><span>Đổi size miễn phí</span></li>
+          <li><b>3–6 ngày</b><span>Giao toàn quốc</span></li>
+        </ul>
       </div>
-      <figure class="hero-media">
-        <img src="assets/hero.jpg" alt="Ba chiếc áo thun in hình sóng và mặt trời xếp chồng cạnh dao gạt mực in lụa" width="1152" height="864" />
+      <figure class="hero-img">
+        <img src="assets/shop-hero.webp" alt="Hai bạn trẻ mặc áo thun in hình của shop" width="800" height="1001" fetchpriority="high" />
+        <figcaption><b>4,9★</b> từ 1.200+ khách đã mua</figcaption>
       </figure>
     </section>
 
-    <!-- 01 TIỀN -->
-    <section class="section" id="tien">
+    <!-- PRODUCTS -->
+    <section class="block" id="mau-ao">
       <div class="wrap">
-        <div class="section-head">
-          <span class="num">01</span>
-          <div>
-            <h2>Tiền — lời thật hay lỗ ngầm?</h2>
-            <p>Kéo các thanh trượt. Mọi con số tính theo ngày rồi nhân 30. Hàng hoàn (COD bom) được tính là mất giá vốn + ship 2 chiều.</p>
-          </div>
+        <div class="block-head">
+          <h2>Mẫu áo</h2>
+          <div class="chips" id="chips" role="tablist" aria-label="Lọc theo chủ đề"></div>
         </div>
-
-        <div class="money-grid">
-          <form class="panel controls" id="money-form" onsubmit="return false">
-            <div class="field" data-key="price"><label for="in-price">Giá bán</label><output id="out-price"></output><input type="range" id="in-price" min="149000" max="599000" step="10000" value="299000" /></div>
-            <div class="field" data-key="base"><label for="in-base">Giá phôi + in (xưởng)</label><output id="out-base"></output><input type="range" id="in-base" min="70000" max="250000" step="5000" value="125000" /></div>
-            <div class="field" data-key="ship"><label for="in-ship">Ship shop chịu / đơn</label><output id="out-ship"></output><input type="range" id="in-ship" min="0" max="50000" step="5000" value="25000" /></div>
-            <div class="field" data-key="budget"><label for="in-budget">Ngân sách quảng cáo / ngày</label><output id="out-budget"></output><input type="range" id="in-budget" min="100000" max="3000000" step="50000" value="400000" /></div>
-            <div class="field" data-key="cpc"><label for="in-cpc">Giá mỗi click (CPC)</label><output id="out-cpc"></output><input type="range" id="in-cpc" min="1000" max="8000" step="250" value="2500" /></div>
-            <div class="field" data-key="cr"><label for="in-cr">Tỉ lệ chuyển đổi (CR)</label><output id="out-cr"></output><input type="range" id="in-cr" min="0.3" max="6" step="0.1" value="2" /></div>
-            <div class="field" data-key="ret"><label for="in-ret">Tỉ lệ hoàn / bom hàng</label><output id="out-ret"></output><input type="range" id="in-ret" min="0" max="30" step="1" value="8" /></div>
-          </form>
-
-          <div class="panel results">
-            <div class="kpis">
-              <div class="kpi"><span>Đơn / tháng</span><strong id="k-orders">—</strong></div>
-              <div class="kpi"><span>Doanh thu / tháng</span><strong id="k-revenue">—</strong></div>
-              <div class="kpi"><span>Chi phí / đơn (CPA)</span><strong id="k-cpa">—</strong></div>
-              <div class="kpi"><span>CPA tối đa để hòa vốn</span><strong id="k-maxcpa">—</strong></div>
-            </div>
-            <div class="profit" id="profit-box">
-              <span>Lãi ròng / tháng</span>
-              <strong id="k-profit">—</strong>
-              <p id="k-verdict">—</p>
-            </div>
-            <div class="breakdown">
-              <p class="mini-title">Một chiếc áo <span id="bd-price"></span> được chia thế nào</p>
-              <div class="bar" id="bd-bar" role="img" aria-label="Phân bổ giá bán"></div>
-              <ul class="legend" id="bd-legend"></ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="capital">
-          <h3>Vốn khởi đầu (ước tính)</h3>
-          <table>
-            <tbody>
-              <tr><td>Tên miền .vn / .com</td><td>300.000đ</td></tr>
-              <tr><td>Web (source này + hosting miễn phí GitHub Pages / Netlify)</td><td>0đ</td></tr>
-              <tr><td>Đặt 5 áo mẫu để chụp ảnh thật &amp; kiểm chất lượng</td><td>700.000đ</td></tr>
-              <tr><td>Thiết kế 20 mẫu đầu (tự làm Canva / Photoshop, hoặc thuê một phần)</td><td>700.000đ</td></tr>
-              <tr><td>Quảng cáo test 14 ngày × 200.000đ</td><td>2.800.000đ</td></tr>
-              <tr class="total"><td>Tổng</td><td>4.500.000đ</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div class="grid" id="grid"></div>
       </div>
     </section>
 
-    <!-- 02 THỜI GIAN -->
-    <section class="section alt" id="thoigian">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="num">02</span>
-          <div>
-            <h2>Tốc độ &amp; thời gian — 30 ngày từ số 0</h2>
-            <p>Mục tiêu không phải hoàn hảo, mà là có dữ liệu thật càng sớm càng tốt. Mẫu nào không ra đơn sau 3 ngày chạy ads thì bỏ.</p>
-          </div>
+    <!-- STUDIO -->
+    <section class="block studio-block" id="tu-thiet-ke">
+      <div class="wrap studio">
+        <div class="studio-preview">
+          <div class="shirt-stage" id="studio-stage"></div>
+          <p class="hint">Bản xem trước gần đúng. Shop sẽ gửi ảnh thiết kế qua Zalo để bạn duyệt trước khi in.</p>
         </div>
+        <form class="studio-form" id="studio-form" onsubmit="return false">
+          <h2>Tự thiết kế áo</h2>
+          <p class="muted">Viết chữ, tải ảnh, chọn màu. Giá <b id="studio-price">299.000đ</b>.</p>
 
-        <ol class="timeline">
-          <li><span class="t-when">Ngày 1–5</span><h3>Chọn ngách &amp; thiết kế</h3><p>Chọn 1 ngách hẹp (nghề nghiệp, thú cưng, quê quán, câu nói Gen Z…). Làm 20 mẫu. Liên hệ 2–3 xưởng POD, hỏi giá phôi, thời gian in, chính sách lỗi.</p></li>
-          <li><span class="t-when">Ngày 6–10</span><h3>Dựng shop &amp; mẫu thật</h3><p>Đưa source này lên web. Đặt 5 áo mẫu, chụp ảnh mặc thật. Viết bảng size, chính sách đổi trả, bật COD.</p></li>
-          <li><span class="t-when">Ngày 11–20</span><h3>Test quảng cáo</h3><p>Chạy Facebook / TikTok 200k/ngày, chia đều 5–10 mẫu. Đo CTR, CPC, CR. Đơn đầu tiên thường đến trong giai đoạn này.</p></li>
-          <li><span class="t-when">Ngày 21–30</span><h3>Giữ thắng, cắt thua</h3><p>Dồn tiền vào 2–3 mẫu có CPA dưới mức hòa vốn. Ra thêm biến thể (màu, câu chữ). Xin review từ đơn đầu.</p></li>
-        </ol>
+          <label class="lbl" for="st-line1">Dòng chữ chính</label>
+          <input class="input" id="st-line1" maxlength="18" placeholder="VD: Nhà Mình" value="Nhà Mình" />
+          <label class="lbl" for="st-line2">Dòng phụ (không bắt buộc)</label>
+          <input class="input" id="st-line2" maxlength="28" placeholder="VD: Đà Lạt 2027" value="Đà Lạt 2027" />
 
-        <div class="lifecycle panel">
-          <p class="mini-title">Vòng đời một đơn hàng — khách sẽ chờ bao lâu?</p>
-          <div class="lc-bar">
-            <div class="lc-step" style="--w:1"><b>Xác nhận</b><span>0–4 giờ</span></div>
-            <div class="lc-step" style="--w:2"><b>Xưởng in</b><span>1–2 ngày</span></div>
-            <div class="lc-step" style="--w:3"><b>Vận chuyển</b><span>2–4 ngày</span></div>
+          <p class="lbl">Kiểu chữ</p>
+          <div class="seg" id="st-fonts"></div>
+
+          <p class="lbl">Màu chữ</p>
+          <div class="swatches" id="st-inks"></div>
+
+          <p class="lbl">Màu áo</p>
+          <div class="swatches" id="st-colors"></div>
+
+          <label class="lbl" for="st-upload">Ảnh của bạn (không bắt buộc)</label>
+          <div class="upload">
+            <input type="file" id="st-upload" accept="image/*" />
+            <label for="st-upload" class="upload-btn">Chọn ảnh</label>
+            <span class="upload-name" id="st-upload-name">Chưa chọn ảnh</span>
+            <button type="button" class="link-btn" id="st-clear-img" hidden>Bỏ ảnh</button>
           </div>
-          <p class="note">Tổng <strong>3–6 ngày</strong>. Quá 7 ngày, tỉ lệ bom COD tăng mạnh. Gọi / nhắn xác nhận đơn trong 4 giờ đầu để khách “cam kết” với đơn hàng.</p>
-        </div>
+
+          <p class="lbl">Size <button type="button" class="link-btn" data-sizeguide>Chọn size theo cân nặng</button></p>
+          <div class="seg sizes" id="st-sizes"></div>
+
+          <button class="btn btn-dark btn-block" type="button" id="st-add">Thêm vào giỏ</button>
+        </form>
       </div>
     </section>
 
-    <!-- 03 CON NGƯỜI -->
-    <section class="section" id="connguoi">
+    <!-- REVIEWS -->
+    <section class="block" id="danh-gia">
       <div class="wrap">
-        <div class="section-head">
-          <span class="num">03</span>
-          <div>
-            <h2>Con người — ai làm gì?</h2>
-            <p>Giai đoạn đầu một người làm được hết. Thuê thêm khi một vai chiếm quá 15 giờ/tuần và đã có lãi.</p>
-          </div>
+        <div class="block-head">
+          <h2>Khách nói gì</h2>
+          <p class="rating"><b>4,9</b><span class="stars">★★★★★</span> 1.248 đánh giá</p>
         </div>
-
-        <div class="roles">
-          <article class="role"><h3>Thiết kế</h3><p class="hrs">~8 giờ/tuần</p><p>Ra 5–10 mẫu/tuần, làm mockup, biến thể màu.</p><p class="hire">Thuê khi: cần &gt;15 mẫu/tuần</p></article>
-          <article class="role"><h3>Quảng cáo &amp; nội dung</h3><p class="hrs">~10 giờ/tuần</p><p>Quay video ngắn, chạy ads, đọc số liệu mỗi sáng.</p><p class="hire">Vai quan trọng nhất — tự làm lâu nhất</p></article>
-          <article class="role"><h3>Chăm sóc khách</h3><p class="hrs">~5 giờ/tuần</p><p>Trả lời tin nhắn &lt;15 phút, xác nhận đơn, xử lý đổi trả.</p><p class="hire">Thuê khi: &gt;30 đơn/ngày</p></article>
-          <article class="role"><h3>Xưởng in (đối tác)</h3><p class="hrs">Thuê ngoài</p><p>In, đóng gói, giao vận. Ký rõ: thời gian in, lỗi in đổi miễn phí.</p><p class="hire">Luôn có 1 xưởng dự phòng</p></article>
-        </div>
-
-        <h3 class="sub">Khách hàng của bạn là ai?</h3>
-        <div class="personas">
-          <article class="persona"><p class="p-tag">18–24 · Sinh viên</p><h4>“Mặc để thể hiện mình”</h4><p>Mua vì câu chữ hài, meme, cộng đồng. Nhạy giá, quyết định nhanh trên TikTok.</p><p class="p-price">Giá hợp lý: 199–259k</p></article>
-          <article class="persona"><p class="p-tag">25–35 · Đi làm</p><h4>“Quà tặng có ý nghĩa”</h4><p>Mua cho người yêu, bố mẹ, nhóm bạn, team công ty. Cần chất vải tốt, giao đúng hẹn.</p><p class="p-price">Giá hợp lý: 279–399k</p></article>
-          <article class="persona"><p class="p-tag">Nhóm / sự kiện</p><h4>“Đồng phục cho cả hội”</h4><p>Lớp, CLB, đám cưới, du lịch. Đơn 10–50 áo, cần báo giá nhanh và mẫu thử.</p><p class="p-price">Giá sỉ: 150–220k/áo</p></article>
-        </div>
+        <div class="reviews" id="reviews"></div>
       </div>
     </section>
 
-    <!-- 04 TÂM LÝ -->
-    <section class="section alt" id="tamly">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="num">04</span>
-          <div>
-            <h2>Tâm lý — vì sao khách bấm “Mua”?</h2>
-            <p>Bấm vào từng thẻ để xem cách áp dụng ngay trên shop.</p>
-          </div>
+    <!-- FAQ -->
+    <section class="block" id="hoi-dap">
+      <div class="wrap faq-wrap">
+        <h2>Hỏi đáp nhanh</h2>
+        <div class="faq">
+          <details open><summary>Bao lâu thì nhận được áo?</summary><p>In trong 1–2 ngày, giao 2–4 ngày. Tổng cộng 3–6 ngày tùy tỉnh. Ngày nhận dự kiến hiện ngay khi bạn chọn áo.</p></details>
+          <details><summary>Không vừa size thì sao?</summary><p>Đổi size miễn phí trong 7 ngày, shop chịu phí ship đổi. Áo phải còn mới, chưa giặt.</p></details>
+          <details><summary>Có được kiểm hàng trước khi trả tiền không?</summary><p>Có. Bạn được mở hộp xem áo, đúng mẫu đúng size rồi mới thanh toán cho shipper.</p></details>
+          <details><summary>Áo làm bằng chất liệu gì? Giặt có bong chữ không?</summary><p>Cotton 100% định lượng 230gsm, in DTG/DTF bền màu. Giặt mặt trái, nước lạnh, không sấy nóng là hình in giữ đẹp lâu.</p></details>
+          <details><summary>Đặt áo đồng phục cho nhóm được không?</summary><p>Được, từ 10 áo có giá sỉ. Nhắn Zalo để được báo giá và gửi mẫu trong ngày.</p></details>
         </div>
-
-        <div class="psy" id="psy-list">
-          <details class="psy-item" open><summary><span>Bản sắc</span>Áo nói thay con người tôi</summary><p>Khách không mua cotton, họ mua câu chuyện. Viết tiêu đề theo kiểu “Dành cho người…” (“Dành cho dân IT chạy deadline”). Ngách càng hẹp, khách càng thấy “đây là mình”.</p></details>
-          <details class="psy-item"><summary><span>Bằng chứng xã hội</span>Người khác mua rồi</summary><p>Ảnh khách mặc thật, đánh giá có tên, số “đã bán 120+”. Gửi tặng 3–5 áo cho bạn bè để có ảnh feedback trước khi chạy ads.</p></details>
-          <details class="psy-item"><summary><span>Khan hiếm</span>Sợ lỡ mất</summary><p>Bán theo “drop”: mỗi mẫu mở 7 ngày rồi đóng. Thật sự đóng — khách nhận ra khan hiếm giả rất nhanh.</p></details>
-          <details class="psy-item"><summary><span>Neo giá</span>So sánh làm giá trông rẻ</summary><p>Hiện combo “2 áo 499k” cạnh giá lẻ 299k. Gói quà +29k làm giá áo chính trông hợp lý hơn.</p></details>
-          <details class="psy-item"><summary><span>Sợ rủi ro</span>Lỡ không vừa thì sao?</summary><p>Đổi size miễn phí 7 ngày, COD được kiểm hàng. Câu “Không vừa? Đổi free” đặt ngay cạnh nút mua.</p></details>
-          <details class="psy-item"><summary><span>Tức thì</span>Muốn có ngay</summary><p>Hiện ngày giao dự kiến cụ thể (“Nhận trước thứ Sáu, 8/1”) thay vì “3–6 ngày”. Con số cụ thể tạo niềm tin.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 THỬ THÁCH MUA HÀNG -->
-    <section class="section" id="thuthach">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="num">05</span>
-          <div>
-            <h2>Thử thách mua hàng — 1.000 người vào, bao nhiêu người mua?</h2>
-            <p>Mỗi rào cản bật lên sẽ đánh rơi khách ở một bước. Tắt hết rào cản để thấy shop tốt nhất có thể đạt bao nhiêu.</p>
-          </div>
-        </div>
-
-        <div class="challenge">
-          <div class="panel frictions" id="friction-list"></div>
-          <div class="panel funnel-panel">
-            <div class="funnel" id="funnel"></div>
-            <div class="funnel-result">
-              <div><span>Người mua</span><strong id="f-buyers">—</strong></div>
-              <div><span>Tỉ lệ chuyển đổi</span><strong id="f-cr">—</strong></div>
-              <div><span>Đang mất</span><strong id="f-lost">—</strong></div>
-            </div>
-            <button class="btn" type="button" id="apply-cr">Dùng tỉ lệ này cho phần Tiền</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHECKLIST -->
-    <section class="section alt" id="checklist">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="num">→</span>
-          <div>
-            <h2>Việc cần làm tuần này</h2>
-            <p>Tick xong việc nào, trang tự lưu trên trình duyệt của bạn.</p>
-          </div>
-        </div>
-        <ul class="todo" id="todo"></ul>
       </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <p>Bán Áo In · Kế hoạch POD 30 ngày. Số liệu là giả định tham khảo — hãy thay bằng báo giá thật của xưởng.</p>
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <div>
+        <a href="#top" class="logo"><span class="logo-dot"></span><span data-shop-name>Bán Áo In</span></a>
+        <p class="muted">Áo thun in theo yêu cầu. In cả 1 chiếc.</p>
+      </div>
+      <div>
+        <p class="f-title">Liên hệ</p>
+        <p>Zalo / Hotline: <a id="f-phone" href="tel:0900000000">0900 000 000</a></p>
+        <p>Giờ làm việc: 8h – 22h hằng ngày</p>
+      </div>
+      <div>
+        <p class="f-title">Chính sách</p>
+        <p>Đổi size 7 ngày · Kiểm hàng khi nhận</p>
+        <p>Lỗi in hoàn tiền 100%</p>
+      </div>
+    </div>
   </footer>
 
-  <script src="app.js"></script>
+  <a class="zalo" id="zalo-btn" href="https://zalo.me/0900000000" target="_blank" rel="noopener" aria-label="Chat Zalo với shop">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-4 3v-3H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <span>Chat Zalo</span>
+  </a>
+
+  <!-- PRODUCT DIALOG -->
+  <dialog class="sheet product-sheet" id="product-dialog" aria-labelledby="pd-name">
+    <button class="close" type="button" data-close aria-label="Đóng">×</button>
+    <div class="pd">
+      <div class="pd-preview"><div class="shirt-stage" id="pd-stage"></div></div>
+      <div class="pd-info">
+        <p class="pd-cat" id="pd-cat"></p>
+        <h3 id="pd-name"></h3>
+        <p class="pd-price" id="pd-price"></p>
+        <p class="muted pd-desc" id="pd-desc"></p>
+
+        <p class="lbl">Màu áo: <span id="pd-color-name"></span></p>
+        <div class="swatches" id="pd-colors"></div>
+
+        <p class="lbl">Size <button type="button" class="link-btn" data-sizeguide>Chọn size theo cân nặng</button></p>
+        <div class="seg sizes" id="pd-sizes"></div>
+
+        <div id="pd-custom-wrap">
+          <label class="lbl" for="pd-custom">Thêm tên / chữ riêng <span class="muted">(miễn phí)</span></label>
+          <input class="input" id="pd-custom" maxlength="20" placeholder="VD: Bé Na, Team 12A1…" />
+        </div>
+
+        <p class="eta" id="pd-eta"></p>
+        <div class="pd-actions">
+          <div class="qty" aria-label="Số lượng">
+            <button type="button" id="pd-minus" aria-label="Giảm">−</button>
+            <span id="pd-qty">1</span>
+            <button type="button" id="pd-plus" aria-label="Tăng">+</button>
+          </div>
+          <button class="btn btn-dark" type="button" id="pd-add">Thêm vào giỏ</button>
+        </div>
+        <button class="btn btn-accent btn-block" type="button" id="pd-buy">Mua ngay — trả tiền khi nhận</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- SIZE GUIDE DIALOG -->
+  <dialog class="sheet small-sheet" id="size-dialog" aria-labelledby="sg-title">
+    <button class="close" type="button" data-close aria-label="Đóng">×</button>
+    <h3 id="sg-title">Chọn size theo cân nặng</h3>
+    <div class="sg-inputs">
+      <label for="sg-h">Chiều cao (cm)<input class="input" id="sg-h" type="number" inputmode="numeric" min="140" max="200" value="165" /></label>
+      <label for="sg-w">Cân nặng (kg)<input class="input" id="sg-w" type="number" inputmode="numeric" min="35" max="120" value="58" /></label>
+    </div>
+    <p class="sg-result">Size hợp với bạn: <b id="sg-size">M</b></p>
+    <table class="sg-table">
+      <thead><tr><th>Size</th><th>Cao</th><th>Nặng</th><th>Ngang × Dài áo</th></tr></thead>
+      <tbody id="sg-rows"></tbody>
+    </table>
+    <button class="btn btn-dark btn-block" type="button" id="sg-apply">Chọn size này</button>
+  </dialog>
+
+  <!-- CART DIALOG -->
+  <dialog class="sheet drawer" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="drawer-head">
+      <h3 id="cart-title">Giỏ hàng</h3>
+      <button class="close static" type="button" data-close aria-label="Đóng">×</button>
+    </div>
+
+    <div class="drawer-body" id="cart-view">
+      <div class="freeship" id="freeship"><p id="freeship-text"></p><div class="fs-track"><div class="fs-fill" id="freeship-fill"></div></div></div>
+      <ul class="cart-list" id="cart-list"></ul>
+      <div class="empty" id="cart-empty">
+        <p>Giỏ hàng đang trống.</p>
+        <a href="#mau-ao" class="btn btn-dark" data-close id="cart-go-shop">Xem mẫu áo</a>
+      </div>
+    </div>
+
+    <form class="drawer-body checkout" id="checkout-form" hidden novalidate>
+      <button type="button" class="link-btn back" id="back-to-cart">← Quay lại giỏ</button>
+      <label class="lbl" for="co-name">Họ và tên</label>
+      <input class="input" id="co-name" name="name" autocomplete="name" required placeholder="Nguyễn Văn A" />
+      <label class="lbl" for="co-phone">Số điện thoại</label>
+      <input class="input" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="09xx xxx xxx" />
+      <label class="lbl" for="co-address">Địa chỉ nhận hàng</label>
+      <textarea class="input" id="co-address" name="address" rows="2" autocomplete="street-address" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"></textarea>
+      <label class="lbl" for="co-note">Ghi chú (không bắt buộc)</label>
+      <input class="input" id="co-note" name="note" placeholder="VD: Giao giờ hành chính" />
+      <p class="lbl">Thanh toán</p>
+      <div class="pay">
+        <label><input type="radio" name="pay" value="COD" checked /> <span><b>Tiền mặt khi nhận hàng (COD)</b><small>Kiểm hàng rồi mới trả</small></span></label>
+        <label><input type="radio" name="pay" value="Chuyển khoản" /> <span><b>Chuyển khoản</b><small>Shop gửi số tài khoản qua Zalo</small></span></label>
+      </div>
+      <p class="form-error" id="co-error" role="alert"></p>
+    </form>
+
+    <div class="drawer-body done" id="done-view" hidden>
+      <div class="done-icon">✓</div>
+      <h3>Đặt hàng thành công!</h3>
+      <p>Mã đơn: <b id="done-code"></b></p>
+      <p class="muted">Shop sẽ gọi / nhắn Zalo xác nhận trong vòng 2 giờ (8h–22h). Dự kiến nhận hàng <b id="done-eta"></b>.</p>
+      <a class="btn btn-light btn-block" id="done-zalo" target="_blank" rel="noopener">Nhắn Zalo cho shop</a>
+      <button class="btn btn-dark btn-block" type="button" data-close>Tiếp tục mua sắm</button>
+    </div>
+
+    <div class="drawer-foot" id="cart-foot">
+      <dl class="totals">
+        <div><dt>Tạm tính</dt><dd id="t-sub">0đ</dd></div>
+        <div><dt>Phí ship</dt><dd id="t-ship">0đ</dd></div>
+        <div class="grand"><dt>Tổng cộng</dt><dd id="t-total">0đ</dd></div>
+      </dl>
+      <button class="btn btn-dark btn-block" type="button" id="cart-next">Đặt hàng</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="shop.js"></script>
 </body>
 </html>

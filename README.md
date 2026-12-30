@@ -1,27 +1,35 @@
-# Bán Áo In — Kế hoạch shop áo POD 30 ngày
+# Bán Áo In
 
-Web tĩnh một trang (HTML + CSS + JS thuần, không cần build) gồm 5 phần:
+Web tĩnh (HTML + CSS + JS thuần, không cần build) gồm 2 phần:
 
-1. **Tiền**: máy tính lời/lỗ theo giá bán, giá xưởng, ship, ngân sách ads, CPC, tỉ lệ chuyển đổi, tỉ lệ hoàn COD.
-2. **Thời gian**: lộ trình 30 ngày + vòng đời một đơn hàng.
-3. **Con người**: vai trò, số giờ/tuần, khi nào nên thuê người, chân dung khách hàng.
-4. **Tâm lý**: 6 động lực mua hàng và cách áp dụng.
-5. **Thử thách mua hàng**: mô phỏng 1.000 khách đi qua phễu, bật/tắt rào cản, đưa tỉ lệ chuyển đổi sang phần Tiền.
+- **Trang chủ (`/`)** — Cửa hàng áo thun POD đơn giản, nhanh, thân thiện người Việt (tham khảo bố cục Casetify):
+  - Lọc mẫu theo chủ đề, xem áo đổi màu và **in thêm tên/tên tỉnh trực tiếp trên áo**.
+  - **Tự thiết kế áo**: nhập 2 dòng chữ, chọn font tiếng Việt, màu chữ, màu áo, tải ảnh riêng.
+  - **Gợi ý size theo chiều cao / cân nặng**, tự nhớ cho lần chọn sau.
+  - **Giỏ hàng & thanh trượt freeship**, đặt hàng COD / chuyển khoản (kiểm tra SĐT Việt Nam), hiện ngày nhận dự kiến, nút **Chat Zalo** kèm copy sẵn nội dung đơn.
+  - Lưu giỏ và thông tin khách trên trình duyệt.
+- **Trang kế hoạch (`/ke-hoach/`)** — Bảng tính tiền lời/lỗ (gồm cả COD hoàn), lộ trình 30 ngày, con người, tâm lý mua hàng, phễu thử thách mua hàng và checklist.
+
+## Cấu hình nhanh (trong `shop.js`)
+
+Mở đầu file `shop.js` và sửa `CONFIG`:
+
+- `shopName`: tên shop
+- `phone`, `zalo`: hotline và số Zalo nhận đơn
+- `freeshipFrom`, `shipFee`, `studioPrice`: mức freeship, phí ship, giá áo tự thiết kế
+- `orderWebhook`: *(tùy chọn)* dán URL Google Apps Script (Web App) để đơn tự ghi về Google Sheets; để trống thì khách đặt xong vẫn có mã đơn và copy gửi qua Zalo.
+
+Danh sách sản phẩm ở mảng `PRODUCTS` trong `shop.js`. Ảnh hero đã nén WebP trong `assets/`.
 
 ## Chạy thử
 
 ```bash
 python3 -m http.server 8080
-# mở http://localhost:8080
+# Trang bán hàng: http://localhost:8080/
+# Trang kế hoạch: http://localhost:8080/ke-hoach/
 ```
 
 ## Đưa lên mạng miễn phí (GitHub Pages)
 
-Settings → Pages → Source: `Deploy from a branch` → chọn `main` / `root` → Save.
-Web sẽ có ở `https://<tên-tài-khoản>.github.io/ban-ao-in/`.
-
-## Chỉnh số liệu
-
-- Giá trị mặc định của thanh trượt: thuộc tính `value` trong `index.html`.
-- Danh sách rào cản và mức ảnh hưởng: mảng `FRICTIONS` trong `app.js`.
-- Checklist: mảng `TODOS` trong `app.js`.
+Vào **Settings → Pages** → Source: `Deploy from a branch` → chọn `main` / `/ (root)` → **Save**.
+Web sẽ chạy ở `https://<tên-tài-khoản>.github.io/ban-ao-in/` (và trang kế hoạch ở `/ban-ao-in/ke-hoach/`).
