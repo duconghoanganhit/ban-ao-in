@@ -1,16 +1,22 @@
 /* =========================================================
-   Bán Áo In — cửa hàng áo POD (HTML/CSS/JS thuần, không cần build)
-   Chỉnh thông tin shop ở CONFIG, sản phẩm ở PRODUCTS.
+   Bán Áo In — cửa hàng áo POD 0 đồng (HTML/CSS/JS thuần)
+   Chỉ cần sửa CONFIG (số Zalo, ngân hàng VietQR, giá) khi chạy thật.
    ========================================================= */
 const CONFIG = {
   shopName: "Bán Áo In",
   phone: "0900000000",          // Hotline hiển thị ở chân trang
-  zalo: "0900000000",           // Số Zalo nhận tin nhắn
-  freeshipFrom: 499000,         // Miễn phí ship cho đơn từ mức này
-  shipFee: 30000,               // Phí ship khi chưa đủ freeship
-  studioPrice: 299000,          // Giá áo tự thiết kế
-  // Dán URL Google Apps Script (xem README) để đơn hàng tự về Google Sheets.
-  // Để trống: đơn chỉ lưu trên trình duyệt khách + khách nhắn Zalo cho shop.
+  zalo: "0900000000",           // Số Zalo nhận đơn & gửi ảnh duyệt
+  location: "TP. Thủ Đức, TP.HCM",
+  shipFee: 25000,               // Phí ship cho đơn 1 áo
+  freeshipFromQty: 2,           // Từ 2 áo trở lên được freeship
+  studioPrice: 249000,          // Giá áo tự thiết kế (chữ + ảnh)
+  depositRate: 0.5,             // Tỉ lệ cọc trước khi xưởng bấm máy in
+  prepayDiscount: 15000,        // Giảm thêm khi khách CK 100%
+  // Điền mã ngân hàng VietQR (VD: "MB", "VCB", "TCB", "ACB", "BIDV", "VPB")
+  // để tự hiện mã QR nhận cọc sau khi khách đặt hàng.
+  bank: { id: "", account: "", name: "" },
+  // Tùy chọn: dán URL Google Apps Script (Web App) để đơn tự ghi về Google Sheets.
+  // Để trống: đơn lưu trên trình duyệt + khách nhấn Zalo gửi mã đơn kèm copy sẵn.
   orderWebhook: "",
 };
 
@@ -50,7 +56,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const fit = (str, max, base, k = 0.62) => Math.min(base, max / (Math.max([...str].length, 1) * k));
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem("banaoin." + k)) ?? d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem("banaoin." + k, JSON.stringify(v)); } catch { toast("Bộ nhớ trình duyệt đầy, giỏ hàng có thể không được lưu."); } },
+  set: (k, v) => { try { localStorage.setItem("banaoin." + k, JSON.stringify(v)); } catch { toast("Bộ nhớ trình duyệt đầy, dữ liệu tạm có thể không được lưu."); } },
 };
 let toastTimer;
 function toast(msg) {
@@ -58,27 +64,51 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
 }
 function eta() {
   const days = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
   const f = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${days[d.getDay()]} ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
-  return `${f(3)} – ${f(6)}`;
+  return `${f(2)} – ${f(4)}`;
+}
+function copyText(text, okMsg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+  } else {
+    fallbackCopy(text, okMsg);
+  }
+}
+function fallbackCopy(text, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    toast(okMsg);
+  } catch {
+    toast("Chưa copy tự động được — bạn giữ chọn để copy nhé.");
+  }
+  ta.remove();
 }
 
-/* ---------- Vẽ áo (SVG) ---------- */
+/* ---------- Vẽ áo (SVG tự chứa <defs> để xuất PNG chuẩn) ---------- */
 const BODY = "M108 16 Q150 42 192 16 L250 36 Q270 44 280 60 L298 112 L254 132 L240 104 L240 302 Q150 312 60 302 L60 104 L46 132 L2 112 L20 60 Q30 44 50 36 Z";
+let svgSeq = 0;
 function shirtSVG(colorKey, inner, label = "Áo thun") {
   const c = COLORS[colorKey] || COLORS.white;
-  return `<svg class="shirt" viewBox="0 0 300 320" role="img" aria-label="${esc(label)} màu ${c.name}">
+  const gid = "shade-" + (++svgSeq);
+  return `<svg class="shirt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" role="img" aria-label="${esc(label)} màu ${c.name}">
+  <defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".65" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></defs>
   <path d="${BODY}" fill="${c.hex}"/>
   <path d="M108 16 Q150 42 192 16 Q170 7 150 7 Q130 7 108 16Z" fill="${c.hex}"/>
   <path d="M108 16 Q150 42 192 16 Q170 7 150 7 Q130 7 108 16Z" fill="#000" fill-opacity=".22"/>
-  <path d="${BODY}" fill="url(#shade)"/>
+  <path d="${BODY}" fill="url(#${gid})"/>
   <path d="M108 16 Q150 42 192 16" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="5"/>
   <path d="M60 104 Q58 70 50 36 M240 104 Q242 70 250 36" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="1.5"/>
   <path d="M120 300 Q128 250 118 200 M190 302 Q182 260 192 228" fill="none" stroke="#000" stroke-opacity=".05" stroke-width="3"/>
-  <g transform="translate(95 70)" font-family="'Be Vietnam Pro', sans-serif" text-anchor="middle">${inner}</g>
+  <g transform="translate(95 70)" font-family="'Be Vietnam Pro', system-ui, sans-serif" text-anchor="middle">${inner}</g>
 </svg>`;
 }
 const inkFor = (colorKey) => (COLORS[colorKey]?.dark ? "#f5efe4" : "#1f1d1c");
@@ -86,45 +116,52 @@ const accentFor = (colorKey) => (colorKey === "rust" ? "#f2c14e" : "#e4502a");
 const customLine = (o) => (o.custom ? `<text x="55" y="124" font-size="${fit(o.custom, 104, 12)}" font-weight="700" fill="${o.accent}">${esc(o.custom)}</text>` : "");
 
 const DESIGNS = {
-  deadline: (o) => `
-    <text x="55" y="26" font-size="13" font-weight="700" fill="${o.accent}">&lt;/&gt;</text>
-    <text x="55" y="58" font-size="21" font-weight="800" letter-spacing="-0.5" fill="${o.ink}">DEADLINE</text>
-    <text x="55" y="77" font-size="12" font-weight="600" fill="${o.ink}">là bạn,</text>
-    <text x="55" y="93" font-size="12" font-weight="600" fill="${o.ink}">không phải thù.</text>${customLine(o)}`,
+  party: (o) => `
+    <path d="M35 28 L41 12 L55 24 L69 12 L75 28 Z" fill="${o.accent}"/>
+    <circle cx="41" cy="10" r="2.6" fill="${o.accent}"/><circle cx="55" cy="18" r="2.8" fill="${o.accent}"/><circle cx="69" cy="10" r="2.6" fill="${o.accent}"/>
+    <rect x="33" y="30" width="44" height="5" rx="2.5" fill="${o.accent}"/>
+    <text x="55" y="60" font-size="18" font-weight="800" letter-spacing="-0.4" fill="${o.ink}">NHÂN VẬT</text>
+    <text x="55" y="84" font-size="24" font-weight="800" letter-spacing="-0.6" fill="${o.ink}">CHÍNH</text>
+    <line x1="22" x2="88" y1="96" y2="96" stroke="${o.accent}" stroke-width="2" stroke-linecap="round"/>
+    <text x="55" y="114" font-size="${fit(o.custom || 'PARTY TEAM', 102, 11.5)}" font-weight="700" fill="${o.accent}">${esc(o.custom || 'PARTY TEAM')}</text>`,
+  sport: (o) => `
+    <path d="M18 34 L34 34 L42 18 L52 46 L60 28 L67 34 L92 34" fill="none" stroke="${o.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="55" y="68" font-size="20" font-weight="800" letter-spacing="0.4" fill="${o.ink}">PLAY HARD</text>
+    <text x="55" y="86" font-size="10.5" font-weight="700" letter-spacing="2.4" fill="${o.ink}" fill-opacity=".8">RUN · PICKLE · CLUB</text>
+    <line x1="16" x2="94" y1="96" y2="96" stroke="${o.ink}" stroke-width="1.5" stroke-opacity=".4"/>${customLine(o)}`,
   sen: (o) => `
     <path d="M33 30 L38 8 L50 24 Z M77 30 L72 8 L60 24 Z" fill="${o.ink}"/>
     <circle cx="55" cy="42" r="24" fill="${o.ink}"/>
     <ellipse cx="46" cy="40" rx="3.5" ry="5" fill="${o.bg}"/><ellipse cx="64" cy="40" rx="3.5" ry="5" fill="${o.bg}"/>
     <path d="M52 50 L58 50 L55 54 Z" fill="${o.accent}"/>
     <text x="55" y="94" font-size="14" font-weight="800" fill="${o.ink}">SEN CỦA BOSS</text>${customLine(o)}`,
-  coffee: (o) => `
-    <path d="M38 22 q-5 -7 0 -14 M50 22 q-5 -7 0 -14 M62 22 q-5 -7 0 -14" fill="none" stroke="${o.accent}" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M30 30 h44 v26 a16 16 0 0 1 -16 16 h-12 a16 16 0 0 1 -16 -16 z" fill="${o.ink}"/>
-    <path d="M74 36 h5 a8 8 0 0 1 0 16 h-5" fill="none" stroke="${o.ink}" stroke-width="4"/>
-    <text x="55" y="92" font-size="13" font-weight="800" fill="${o.ink}">CÀ PHÊ TRƯỚC</text>
-    <text x="55" y="107" font-size="12" font-style="italic" font-weight="600" fill="${o.ink}">nói sau.</text>${customLine(o)}`,
+  deadline: (o) => `
+    <text x="55" y="26" font-size="13" font-weight="700" fill="${o.accent}">&lt;/&gt;</text>
+    <text x="55" y="58" font-size="21" font-weight="800" letter-spacing="-0.5" fill="${o.ink}">DEADLINE</text>
+    <text x="55" y="77" font-size="12" font-weight="600" fill="${o.ink}">là bạn,</text>
+    <text x="55" y="93" font-size="12" font-weight="600" fill="${o.ink}">không phải thù.</text>${customLine(o)}`,
   home: (o) => {
-    const city = (o.custom || "HÀ NỘI").toUpperCase();
+    const city = (o.custom || "SÀI GÒN").toUpperCase();
     return `
     <text x="55" y="30" font-size="10" font-weight="700" letter-spacing="3" fill="${o.accent}">MADE IN</text>
     <text x="55" y="68" font-size="${fit(city, 108, 32, 0.68)}" font-weight="800" letter-spacing="-0.5" fill="${o.ink}">${esc(city)}</text>
     <line x1="12" x2="98" y1="82" y2="82" stroke="${o.ink}" stroke-width="1.5"/>
     <text x="55" y="100" font-size="10" font-weight="700" letter-spacing="2" fill="${o.ink}">★ VIỆT NAM ★</text>`;
   },
-  wave: (o) => `
-    <circle cx="55" cy="30" r="17" fill="${o.accent}"/>
-    ${[56, 68, 80, 92].map((y) => `<path d="M4 ${y} q12.75 -10 25.5 0 t25.5 0 t25.5 0 t25.5 0" fill="none" stroke="${o.ink}" stroke-width="2.6" stroke-linecap="round"/>`).join("")}${customLine(o)}`,
-  chill: (o) => `
-    <text x="55" y="62" font-family="Pacifico, cursive" font-size="38" fill="${o.ink}">chill</text>
-    <text x="55" y="88" font-size="13" font-weight="700" fill="${o.accent}">thôi mà ~</text>${customLine(o)}`,
   family: (o) => `
     <text x="55" y="28" font-size="12" font-weight="700" letter-spacing="4" fill="${o.accent}">TEAM</text>
-    <text x="55" y="66" font-size="30" font-weight="800" letter-spacing="-1" fill="${o.ink}">BỐ MẸ</text>
+    <text x="55" y="66" font-size="27" font-weight="800" letter-spacing="-1" fill="${o.ink}">GIA ĐÌNH</text>
     <path d="M55 102 l-11 -11 a6.5 6.5 0 0 1 11 -7 a6.5 6.5 0 0 1 11 7 z" fill="${o.accent}"/>${customLine(o)}`,
   xinvia: (o) => `
     <path d="M55 6 l4 9 10 1 -7.5 6.5 2.5 9.5 -9 -5 -9 5 2.5 -9.5 -7.5 -6.5 10 -1z" fill="${o.accent}"/>
     <text x="55" y="66" font-size="28" font-weight="800" letter-spacing="-1" fill="${o.ink}">XIN VÍA</text>
     <text x="55" y="88" font-size="13" font-weight="700" fill="${o.ink}">đỗ 100% nhé!</text>${customLine(o)}`,
+  coffee: (o) => `
+    <path d="M38 22 q-5 -7 0 -14 M50 22 q-5 -7 0 -14 M62 22 q-5 -7 0 -14" fill="none" stroke="${o.accent}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M30 30 h44 v26 a16 16 0 0 1 -16 16 h-12 a16 16 0 0 1 -16 -16 z" fill="${o.ink}"/>
+    <path d="M74 36 h5 a8 8 0 0 1 0 16 h-5" fill="none" stroke="${o.ink}" stroke-width="4"/>
+    <text x="55" y="92" font-size="13" font-weight="800" fill="${o.ink}">CÀ PHÊ TRƯỚC</text>
+    <text x="55" y="107" font-size="12" font-style="italic" font-weight="600" fill="${o.ink}">nói sau.</text>${customLine(o)}`,
   studio: (o) => {
     const f = FONTS[o.font] || FONTS.be;
     const l1 = o.line1 || "", l2 = o.line2 || "";
@@ -138,23 +175,16 @@ const DESIGNS = {
 };
 
 const PRODUCTS = [
-  { id: "deadline", name: "Deadline là bạn", cat: "Nghề nghiệp", price: 279000, was: 329000, colors: ["black", "white", "navy", "gray"], badge: "Bán chạy", sold: 860, ph: "VD: Dev Team 2027", desc: "Dành cho dân văn phòng, IT, sinh viên chạy deadline. Thêm tên team để in bên dưới." },
-  { id: "home", name: "Quê tôi — tự đổi tên tỉnh", cat: "Quê hương", price: 279000, colors: ["white", "black", "rust", "navy"], badge: "Tự đổi tên", sold: 1020, ph: "VD: ĐÀ NẴNG", replace: true, desc: "Gõ tên tỉnh, thành phố hay quê của bạn — chữ lớn trên áo sẽ đổi theo." },
-  { id: "sen", name: "Sen của Boss", cat: "Thú cưng", price: 289000, colors: ["cream", "white", "black", "rust"], badge: "Mới", sold: 412, ph: "VD: Boss Mướp", desc: "Cho những ai làm sen cho một bé mèo. Thêm tên boss nhà bạn." },
-  { id: "coffee", name: "Cà phê trước, nói sau", cat: "Câu chữ", price: 259000, colors: ["white", "cream", "olive", "black"], sold: 538, ph: "VD: Sáng nay chưa uống", desc: "Câu cửa miệng của mọi buổi sáng." },
-  { id: "family", name: "Team Bố Mẹ", cat: "Gia đình", price: 289000, colors: ["white", "cream", "black", "rust"], badge: "Quà tặng", sold: 299, ph: "VD: Nhà Bống", desc: "Quà tặng bố mẹ, áo gia đình đi chơi. In thêm tên nhà mình." },
-  { id: "wave", name: "Sóng & Nắng", cat: "Nghệ thuật", price: 299000, colors: ["cream", "white", "navy", "black"], sold: 377, ph: "VD: Quy Nhơn 2027", desc: "Hình sóng và mặt trời tối giản, hợp đi biển, du lịch." },
-  { id: "chill", name: "Chill thôi mà", cat: "Câu chữ", price: 249000, colors: ["gray", "white", "olive", "rust"], sold: 655, ph: "VD: Cuối tuần", desc: "Nhẹ nhàng, dễ phối, mặc hằng ngày." },
-  { id: "xinvia", name: "Xin vía đỗ", cat: "Câu chữ", price: 249000, colors: ["white", "black", "rust", "cream"], sold: 466, ph: "VD: 12A1 – 2027", desc: "Áo may mắn mùa thi. In thêm tên lớp để cả lớp cùng mặc." },
+  { id: "party", name: "Nhân vật chính · Áo tiệc", cat: "Tiệc & Nhóm", price: 239000, colors: ["black", "white", "rust", "cream"], badge: "Hot nhóm", ph: "VD: Sinh nhật Minh 25t", desc: "Chốt tiệc sinh nhật, chia tay độc thân hay tụ họp hội bạn. In thêm tên chủ tiệc miễn phí." },
+  { id: "sport", name: "Team Pickleball / Chạy bộ", cat: "Thể thao", price: 239000, colors: ["navy", "black", "white", "olive"], badge: "Mới", ph: "VD: Thủ Đức Club", desc: "Áo nhóm CLB thể thao, đánh kèo cuối tuần. Đặt từ 2 áo giảm 20k/áo, từ 5 áo giảm 40k/áo." },
+  { id: "sen", name: "Sen của Boss", cat: "Thú cưng", price: 239000, colors: ["cream", "white", "black", "rust"], badge: "Bán chạy", ph: "VD: Boss Mướp", desc: "Dành cho hội nuôi mèo cún. Gõ tên Boss hoặc gửi ảnh bé qua Zalo để ghép lên áo." },
+  { id: "deadline", name: "Deadline là bạn", cat: "Nghề nghiệp", price: 229000, colors: ["black", "white", "navy", "gray"], ph: "VD: Dev Team", desc: "Cho dân văn phòng, IT, sinh viên chạy đồ án. Thêm tên phòng ban hoặc team bên dưới." },
+  { id: "home", name: "Quê tôi — tự đổi tên tỉnh", cat: "Quê hương", price: 229000, colors: ["white", "black", "rust", "navy"], badge: "Tự đổi tên", ph: "VD: THỦ ĐỨC / ĐÀ NẴNG", replace: true, desc: "Gõ tên quận, tỉnh, quê hương của bạn — chữ lớn trên áo sẽ đổi theo ngay." },
+  { id: "family", name: "Team Gia Đình", cat: "Gia đình", price: 239000, colors: ["white", "cream", "black", "rust"], badge: "Quà tặng", ph: "VD: Nhà Bống", desc: "Quà tặng bố mẹ, áo đồng phục gia đình đi chơi. In thêm tên nhà mình miễn phí." },
+  { id: "xinvia", name: "Xin vía đỗ", cat: "Sinh viên", price: 219000, colors: ["white", "black", "rust", "cream"], ph: "VD: K26 – Làng ĐH", desc: "Áo may mắn mùa thi, bảo vệ đồ án. In thêm tên lớp, khóa học cho cả hội." },
+  { id: "coffee", name: "Cà phê trước, nói sau", cat: "Câu chữ", price: 219000, colors: ["white", "cream", "olive", "black"], ph: "VD: Sáng nay chưa uống", desc: "Câu cửa miệng của mọi buổi sáng. Thêm tên quán hoặc biệt danh nếu thích." },
 ];
 const CATS = ["Tất cả", ...new Set(PRODUCTS.map((p) => p.cat))];
-
-const REVIEWS = [
-  { t: "Áo dày dặn, in sắc nét, giặt 5 lần chưa bong. Mặc đi làm ai cũng hỏi mua ở đâu.", n: "Minh Anh", c: "Hà Nội", p: "Deadline là bạn · Đen · L" },
-  { t: "In tên tỉnh Quảng Ngãi cho cả nhà, shop gửi bản thiết kế duyệt trước rất có tâm.", n: "Thu Hà", c: "Quảng Ngãi", p: "Quê tôi · Trắng · M" },
-  { t: "Size chuẩn theo bảng, mình 58kg mặc M vừa đẹp. Giao 4 ngày tới Cần Thơ.", n: "Quốc Bảo", c: "Cần Thơ", p: "Chill thôi mà · Xám · M" },
-  { t: "Tự thiết kế áo có ảnh con mèo nhà mình, in ra đẹp hơn mong đợi. Sẽ quay lại!", n: "Lan Chi", c: "TP.HCM", p: "Tự thiết kế · Kem · S" },
-];
 
 function renderItemSVG(item) {
   const o = { ink: inkFor(item.color), accent: accentFor(item.color), bg: COLORS[item.color].hex, custom: item.custom };
@@ -162,13 +192,84 @@ function renderItemSVG(item) {
   return shirtSVG(item.color, DESIGNS[item.pid](o), item.name);
 }
 
+/* ---------- Đổi mới: Xuất ảnh PNG & Share link có sẵn tên khách ---------- */
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function downloadShirtPNG(svgEl, filename = "mau-ao.png") {
+  if (!svgEl) return toast("Chưa có mẫu áo để xuất ảnh.");
+  try {
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", "300");
+    clone.setAttribute("height", "320");
+    const svgStr = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = 900;
+        cv.height = 960;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#efe9de";
+        roundRectPath(ctx, 0, 0, cv.width, cv.height, 44);
+        ctx.fill();
+        ctx.drawImage(img, 75, 48, 750, 800);
+        ctx.fillStyle = "#5c534a";
+        ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${CONFIG.shopName} · In từ 1 chiếc`, 450, 912);
+        const safeName = filename.replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "mau-ao";
+        const a = document.createElement("a");
+        a.download = safeName + ".png";
+        a.href = cv.toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast("Đã tải ảnh mẫu PNG — thả ngay vào bình luận nhé!");
+      } catch {
+        toast("Trình duyệt chặn xuất ảnh này — bạn chụp màn hình gửi khách nhé.");
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast("Không thể xuất PNG — thử lại hoặc chụp màn hình nhé.");
+    };
+    img.src = url;
+  } catch {
+    toast("Chưa xuất được ảnh PNG — bạn chụp màn hình gửi khách nhé.");
+  }
+}
+function buildShareUrl(params) {
+  const base = location.href.split("?")[0].split("#")[0];
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v).trim() !== "") sp.set(k, String(v).trim());
+  });
+  return `${base}?${sp.toString()}`;
+}
+function copyShareUrl(params) {
+  const link = buildShareUrl(params);
+  copyText(link, "Đã copy link mẫu — gửi cho khách xem tên của họ nhé!");
+}
+
 /* ---------- Thông tin shop ---------- */
 function applyConfig() {
   $$("#shop-name, [data-shop-name]").forEach((el) => (el.textContent = CONFIG.shopName));
-  $("#ann-free").textContent = vnd(CONFIG.freeshipFrom).replace(".000đ", "k");
   const phone = $("#f-phone");
   phone.href = "tel:" + CONFIG.phone;
   phone.textContent = CONFIG.phone.replace(/(\d{4})(\d{3})(\d+)/, "$1 $2 $3");
+  $("#f-location").textContent = CONFIG.location;
   $("#zalo-btn").href = "https://zalo.me/" + CONFIG.zalo;
   $("#done-zalo").href = "https://zalo.me/" + CONFIG.zalo;
   $("#studio-price").textContent = vnd(CONFIG.studioPrice);
@@ -185,10 +286,10 @@ function renderGrid() {
     const color = p.colors[0];
     const design = DESIGNS[p.id]({ ink: inkFor(color), accent: accentFor(color), bg: COLORS[color].hex, custom: "" });
     return `<button class="card" type="button" id="card-${p.id}" data-pid="${p.id}" style="animation-delay:${i * 40}ms">
-      <div class="card-tile">${p.badge ? `<span class="badge ${p.badge === "Bán chạy" ? "hot" : ""}">${p.badge}</span>` : ""}${shirtSVG(color, design, p.name)}</div>
+      <div class="card-tile">${p.badge ? `<span class="badge ${p.badge === "Hot nhóm" || p.badge === "Bán chạy" ? "hot" : ""}">${p.badge}</span>` : ""}${shirtSVG(color, design, p.name)}</div>
       <span class="card-name">${esc(p.name)}</span>
       <span class="card-meta"><span class="card-price">${vnd(p.price)}</span><span class="dots">${p.colors.map((c) => `<i style="background:${COLORS[c].hex}" title="${COLORS[c].name}"></i>`).join("")}</span></span>
-      <span class="card-sold">Đã bán ${p.sold.toLocaleString("vi-VN")}</span>
+      <span class="card-sold">In thêm tên miễn phí · Từ 2 áo −20k/áo</span>
     </button>`;
   }).join("");
 }
@@ -245,19 +346,23 @@ $("#sg-apply").addEventListener("click", () => {
 
 /* ---------- Chi tiết sản phẩm ---------- */
 const pd = { p: null, color: null, size: null, qty: 1, custom: "" };
-function openProduct(pid) {
+function openProduct(pid, preset = {}) {
   const p = PRODUCTS.find((x) => x.id === pid);
-  Object.assign(pd, { p, color: p.colors[0], size: store.get("lastSize", null), qty: 1, custom: "" });
+  if (!p) return;
+  const initColor = preset.color && COLORS[preset.color] ? preset.color : p.colors[0];
+  const initText = typeof preset.custom === "string" ? preset.custom.slice(0, 24) : "";
+  Object.assign(pd, { p, color: initColor, size: store.get("lastSize", null), qty: 1, custom: initText });
   $("#pd-cat").textContent = p.cat;
   $("#pd-name").textContent = p.name;
   $("#pd-price").innerHTML = vnd(p.price) + (p.was ? `<s>${vnd(p.was)}</s>` : "");
   $("#pd-desc").textContent = p.desc;
-  $("#pd-custom").value = "";
+  $("#pd-custom").value = initText;
   $("#pd-custom").placeholder = p.ph;
-  $("#pd-custom-wrap .lbl").firstChild.textContent = p.replace ? "Tên tỉnh / thành của bạn " : "Thêm tên / chữ riêng ";
-  $("#pd-eta").textContent = "Nhận hàng dự kiến: " + eta();
+  $("#pd-custom-wrap .lbl").firstChild.textContent = p.replace ? "Tên quận / tỉnh / quê của bạn " : "Thêm tên / chữ riêng ";
+  $("#pd-eta").textContent = "Nhận hàng dự kiến: " + eta() + " (HCM nhanh hơn)";
   renderPD();
-  $("#product-dialog").showModal();
+  const d = $("#product-dialog");
+  if (!d.open) d.showModal();
 }
 function renderPD() {
   const { p, color } = pd;
@@ -272,6 +377,14 @@ $("#pd-colors").addEventListener("click", (e) => { const b = e.target.closest(".
 $("#pd-custom").addEventListener("input", (e) => { pd.custom = e.target.value.trim(); renderPD(); });
 $("#pd-minus").addEventListener("click", () => { pd.qty = Math.max(1, pd.qty - 1); renderPD(); });
 $("#pd-plus").addEventListener("click", () => { pd.qty = Math.min(50, pd.qty + 1); renderPD(); });
+$("#pd-png").addEventListener("click", () => {
+  if (!pd.p) return;
+  downloadShirtPNG($("#pd-stage svg"), `${pd.p.id}-${pd.custom || pd.color}`);
+});
+$("#pd-share").addEventListener("click", () => {
+  if (!pd.p) return;
+  copyShareUrl({ m: pd.p.id, c: pd.color, t: pd.custom });
+});
 function addFromPD() {
   if (!pd.size) {
     toast("Bạn chọn size giúp mình nhé");
@@ -286,7 +399,7 @@ $("#pd-add").addEventListener("click", () => { if (addFromPD()) { $("#product-di
 $("#pd-buy").addEventListener("click", () => { if (addFromPD()) { $("#product-dialog").close(); openCart(true); } });
 
 /* ---------- Tự thiết kế ---------- */
-const st = { line1: "Nhà Mình", line2: "Đà Lạt 2027", font: "be", ink: "#1f1d1c", color: "cream", img: null, size: store.get("lastSize", null) };
+const st = { line1: "Nhà Mình", line2: "Thủ Đức 2026", font: "be", ink: "#1f1d1c", color: "cream", img: null, size: store.get("lastSize", null) };
 function renderStudio() {
   $("#studio-stage").innerHTML = shirtSVG(st.color, DESIGNS.studio(st), "Áo tự thiết kế");
   $("#st-fonts").innerHTML = Object.entries(FONTS).map(([k, f]) => `<button type="button" aria-pressed="${k === st.font}" data-font="${k}" style="font-family:${f.family};font-weight:${f.weight}">${f.label}</button>`).join("");
@@ -303,7 +416,6 @@ $("#st-colors").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   st.color = b.dataset.color;
-  // Tự đổi màu chữ khi chữ trùng tông với áo
   const dark = COLORS[st.color].dark;
   if (dark && st.ink === "#1f1d1c") st.ink = "#f5efe4";
   if (!dark && st.ink === "#f5efe4") st.ink = "#1f1d1c";
@@ -328,6 +440,13 @@ $("#st-upload").addEventListener("change", (e) => {
   img.src = URL.createObjectURL(file);
 });
 $("#st-clear-img").addEventListener("click", () => { st.img = null; $("#st-upload").value = ""; $("#st-upload-name").textContent = "Chưa chọn ảnh"; renderStudio(); });
+$("#st-png").addEventListener("click", () => {
+  downloadShirtPNG($("#studio-stage svg"), `tu-thiet-ke-${st.line1 || st.color}`);
+});
+$("#st-share").addEventListener("click", () => {
+  copyShareUrl({ studio: 1, l1: st.line1, l2: st.line2, f: st.font, ink: st.ink, c: st.color });
+  if (st.img) toast("Link chỉ mang chữ & màu — ảnh riêng bạn gửi thêm qua Zalo nhé!");
+});
 $("#st-add").addEventListener("click", () => {
   if (!st.line1.trim() && !st.line2.trim() && !st.img) return toast("Thêm chữ hoặc ảnh cho áo nhé");
   if (!st.size) {
@@ -341,10 +460,28 @@ $("#st-add").addEventListener("click", () => {
   toast("Đã thêm áo tự thiết kế vào giỏ");
 });
 
-/* ---------- Giỏ hàng ---------- */
+/* ---------- Giỏ hàng, Combo & Cọc 50% ---------- */
 let cart = store.get("cart", []);
+const totalQty = () => cart.reduce((s, i) => s + i.qty, 0);
+const comboDiscountPerShirt = (qty) => (qty >= 5 ? 40000 : qty >= 2 ? 20000 : 0);
 const subtotal = () => cart.reduce((s, i) => s + i.price * i.qty, 0);
-const shipping = () => (cart.length === 0 || subtotal() >= CONFIG.freeshipFrom ? 0 : CONFIG.shipFee);
+const comboDiscount = () => comboDiscountPerShirt(totalQty()) * totalQty();
+const shipping = () => (totalQty() === 0 || totalQty() >= CONFIG.freeshipFromQty ? 0 : CONFIG.shipFee);
+function selectedPayMethod() {
+  return $("input[name=pay]:checked")?.value || "Cọc 50% + COD";
+}
+function calcOrderTotals(pay = selectedPayMethod()) {
+  const qty = totalQty();
+  const sub = subtotal();
+  const disc = comboDiscount();
+  const ship = shipping();
+  const prepayDisc = qty > 0 && pay === "CK 100%" ? CONFIG.prepayDiscount : 0;
+  const grandTotal = Math.max(0, sub - disc + ship - prepayDisc);
+  const payNow = qty === 0 ? 0 : pay === "CK 100%" ? grandTotal : Math.ceil((grandTotal * CONFIG.depositRate) / 1000) * 1000;
+  const codLeft = Math.max(0, grandTotal - payNow);
+  return { qty, sub, disc, ship, prepayDisc, grandTotal, payNow, codLeft, pay };
+}
+
 function addToCart(item, unique = false) {
   const key = unique ? "st-" + Date.now() : [item.pid, item.color, item.size, item.custom].join("|");
   const found = cart.find((i) => i.key === key);
@@ -355,9 +492,8 @@ function addToCart(item, unique = false) {
 }
 function saveCart() { store.set("cart", cart); renderCart(); }
 function renderCart() {
-  const count = cart.reduce((s, i) => s + i.qty, 0);
-  $("#cart-count").textContent = count;
-  const sub = subtotal(), ship = shipping();
+  const t = calcOrderTotals();
+  $("#cart-count").textContent = t.qty;
   $("#cart-list").innerHTML = cart.map((i) => `
     <li class="ci" data-key="${esc(i.key)}">
       <div class="ci-img">${renderItemSVG(i)}</div>
@@ -368,15 +504,39 @@ function renderCart() {
     </li>`).join("");
   $("#cart-empty").hidden = cart.length > 0;
   $("#freeship").hidden = cart.length === 0;
-  const left = CONFIG.freeshipFrom - sub;
-  $("#freeship").classList.toggle("ok", left <= 0);
-  $("#freeship-text").innerHTML = left > 0 ? `Mua thêm <b>${vnd(left)}</b> để được <b>miễn phí ship</b>` : "Đơn của bạn được <b>miễn phí ship</b>";
-  $("#freeship-fill").style.width = Math.min(100, (sub / CONFIG.freeshipFrom) * 100) + "%";
-  $("#t-sub").textContent = vnd(sub);
-  $("#t-ship").textContent = ship ? vnd(ship) : "Miễn phí";
-  $("#t-total").textContent = vnd(sub + ship);
+
+  let fsText, fsPct, fsOk = false;
+  if (t.qty < 2) {
+    fsText = "Mua thêm <b>1 áo</b> để <b>giảm 20k/áo &amp; Freeship</b>";
+    fsPct = (t.qty / 2) * 50;
+  } else if (t.qty < 5) {
+    fsText = `Đã giảm <b>20k/áo &amp; Freeship</b> · Thêm <b>${5 - t.qty} áo</b> để giảm <b>40k/áo</b>`;
+    fsPct = 50 + ((t.qty - 2) / 3) * 50;
+    fsOk = true;
+  } else {
+    fsText = "Đơn nhóm đã đạt mức giảm tối đa: <b>−40k/áo &amp; Freeship</b>";
+    fsPct = 100;
+    fsOk = true;
+  }
+  $("#freeship").classList.toggle("ok", fsOk);
+  $("#freeship-text").innerHTML = fsText;
+  $("#freeship-fill").style.width = Math.min(100, fsPct) + "%";
+
+  $("#t-sub").textContent = vnd(t.sub);
+  const totalDisc = t.disc + t.prepayDisc;
+  $("#t-disc-row").hidden = totalDisc <= 0;
+  $("#t-disc").textContent = "−" + vnd(totalDisc);
+  $("#t-ship").textContent = t.ship ? vnd(t.ship) : "Miễn phí";
+  $("#t-total").textContent = vnd(t.grandTotal);
+
+  const inCheckout = !$("#checkout-form").hidden && t.qty > 0;
+  $("#t-paynow-row").hidden = !inCheckout;
+  $("#t-cod-row").hidden = !inCheckout || t.codLeft <= 0;
+  $("#t-paynow").textContent = vnd(t.payNow);
+  $("#t-cod").textContent = vnd(t.codLeft);
+
   $("#cart-next").disabled = cart.length === 0;
-  $("#cart-next").textContent = $("#checkout-form").hidden ? "Đặt hàng" : `Xác nhận đặt hàng · ${vnd(sub + ship)}`;
+  $("#cart-next").textContent = $("#checkout-form").hidden ? "Đặt hàng" : `Chốt đơn · ${vnd(t.grandTotal)}`;
 }
 $("#cart-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
@@ -386,6 +546,9 @@ $("#cart-list").addEventListener("click", (e) => {
   if (b.dataset.act === "dec") item.qty -= 1;
   if (b.dataset.act === "del" || item.qty <= 0) cart = cart.filter((i) => i !== item);
   saveCart();
+});
+$("#checkout-form").addEventListener("change", (e) => {
+  if (e.target.name === "pay") renderCart();
 });
 
 function showView(view) {
@@ -409,7 +572,7 @@ $("#cart-next").addEventListener("click", () => {
   else submitOrder();
 });
 
-/* ---------- Đặt hàng ---------- */
+/* ---------- Đặt hàng & VietQR ---------- */
 function fillSavedCustomer() {
   const c = store.get("customer", null);
   if (!c) return;
@@ -435,16 +598,17 @@ async function submitOrder() {
   $("#co-error").textContent = "";
   const btn = $("#cart-next");
   btn.disabled = true;
-  btn.textContent = "Đang gửi đơn…";
+  btn.textContent = "Đang tạo đơn…";
 
   const code = "BA" + Date.now().toString().slice(-6);
+  const t = calcOrderTotals();
   const customer = { name: $("#co-name").value.trim(), phone: $("#co-phone").value.trim(), address: $("#co-address").value.trim() };
   const order = {
     code, createdAt: new Date().toISOString(), ...customer,
     note: $("#co-note").value.trim(),
-    payment: $("input[name=pay]:checked").value,
+    payment: t.pay,
     items: cart.map((i) => ({ name: i.name, color: COLORS[i.color].name, size: i.size, qty: i.qty, price: i.price, custom: i.custom || "", font: i.design ? FONTS[i.design.font].label : "", image: i.design?.img || "" })),
-    subtotal: subtotal(), shipping: shipping(), total: subtotal() + shipping(),
+    subtotal: t.sub, comboDiscount: t.disc, prepayDiscount: t.prepayDisc, shipping: t.ship, total: t.grandTotal, payNow: t.payNow, codLeft: t.codLeft,
   };
 
   if (CONFIG.orderWebhook) {
@@ -469,16 +633,37 @@ async function submitOrder() {
   $("#checkout-form").reset();
   $("#done-code").textContent = code;
   $("#done-eta").textContent = eta();
+  $("#done-paynow").textContent = vnd(order.payNow);
+  $("#done-cod").textContent = order.codLeft > 0 ? vnd(order.codLeft) : "0đ (đã trả đủ)";
+  renderVietQR(order.payNow, code);
   showView("done");
+}
+function renderVietQR(amount, code) {
+  const box = $("#done-qr");
+  const { id, account, name } = CONFIG.bank;
+  if (id && account && amount > 0) {
+    const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(id)}-${encodeURIComponent(account)}-compact2.png?amount=${Math.round(amount)}&addInfo=${encodeURIComponent(code)}&accountName=${encodeURIComponent(name || CONFIG.shopName)}`;
+    box.innerHTML = `<img src="${qrUrl}" alt="Mã VietQR thanh toán đơn ${esc(code)}" width="220" height="220" loading="lazy" /><p class="muted" style="font-size:12px">Nội dung CK: <b>${esc(code)}</b> · ${esc(id.toUpperCase())} ${esc(account)}</p>`;
+  } else {
+    box.innerHTML = `<p class="qr-note">Nhấn nút <b>Gửi đơn qua Zalo</b> bên dưới — shop gửi STK nhận cọc <b>${vnd(amount)}</b> và ảnh duyệt mẫu ngay!</p>`;
+  }
 }
 let lastOrderText = "";
 function orderText(o) {
-  return [`Đơn ${o.code} — ${o.name} — ${o.phone}`, o.address,
+  const lines = [
+    `Đơn ${o.code} — ${o.name} — ${o.phone}`,
+    o.address,
     ...o.items.map((i) => `• ${i.name} (${i.color}, size ${i.size}) x${i.qty}${i.custom ? ` — "${i.custom}"` : ""}`),
-    `Tổng: ${vnd(o.total)} — ${o.payment}`].join("\n");
+  ];
+  if (o.note) lines.push(`Ghi chú: ${o.note}`);
+  if (o.comboDiscount > 0) lines.push(`Giảm combo nhóm: -${vnd(o.comboDiscount)}`);
+  if (o.prepayDiscount > 0) lines.push(`Giảm CK 100%: -${vnd(o.prepayDiscount)}`);
+  lines.push(`Tổng: ${vnd(o.total)} (${o.payment})`);
+  lines.push(`Cần cọc/CK trước: ${vnd(o.payNow)} | Còn lại COD: ${vnd(o.codLeft)}`);
+  return lines.join("\n");
 }
 $("#done-zalo").addEventListener("click", () => {
-  if (lastOrderText && navigator.clipboard) navigator.clipboard.writeText(lastOrderText).then(() => toast("Đã copy nội dung đơn — dán vào Zalo nhé")).catch(() => {});
+  if (lastOrderText) copyText(lastOrderText, "Đã copy nội dung đơn — dán vào Zalo gửi shop nhé!");
 });
 
 /* ---------- Đóng hộp thoại ---------- */
@@ -488,10 +673,29 @@ document.addEventListener("click", (e) => {
 });
 $$("dialog").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
 
-/* ---------- Đánh giá ---------- */
-$("#reviews").innerHTML = REVIEWS.map((r) => `
-  <article class="review"><span class="stars" aria-label="5 sao">★★★★★</span><p>${esc(r.t)}</p><p class="muted" style="font-size:13px">${esc(r.p)}</p>
-  <footer><span><b>${esc(r.n)}</b> · ${esc(r.c)}</span><span class="verified">✓ Đã mua</span></footer></article>`).join("");
+/* ---------- Mở sẵn mẫu có tên khách từ URL ---------- */
+function applyUrlParams() {
+  const sp = new URLSearchParams(location.search);
+  const m = sp.get("m");
+  if (m && PRODUCTS.some((p) => p.id === m)) {
+    openProduct(m, { color: sp.get("c") || "", custom: sp.get("t") || "" });
+    return;
+  }
+  if (sp.get("studio") === "1") {
+    const l1 = sp.get("l1");
+    const l2 = sp.get("l2");
+    const f = sp.get("f");
+    const ink = sp.get("ink");
+    const c = sp.get("c");
+    if (l1 !== null) { st.line1 = l1.slice(0, 18); $("#st-line1").value = st.line1; }
+    if (l2 !== null) { st.line2 = l2.slice(0, 28); $("#st-line2").value = st.line2; }
+    if (f && FONTS[f]) st.font = f;
+    if (ink && /^#[0-9a-f]{6}$/i.test(ink)) st.ink = ink;
+    if (c && COLORS[c]) st.color = c;
+    renderStudio();
+    setTimeout(() => $("#tu-thiet-ke").scrollIntoView({ behavior: "smooth" }), 120);
+  }
+}
 
 /* ---------- Khởi động ---------- */
 applyConfig();
@@ -499,3 +703,4 @@ renderChips();
 renderGrid();
 renderStudio();
 renderCart();
+applyUrlParams();
