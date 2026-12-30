@@ -4,17 +4,16 @@
    ========================================================= */
 const CONFIG = {
   shopName: "Bán Áo In",
-  phone: "0900000000",          // Hotline hiển thị ở chân trang
-  zalo: "0900000000",           // Số Zalo nhận đơn & gửi ảnh duyệt
+  phone: "0332376352",          // Hotline hiển thị ở chân trang
+  zalo: "0332376352",           // Số Zalo nhận đơn & gửi ảnh duyệt
   location: "TP. Thủ Đức, TP.HCM",
   shipFee: 25000,               // Phí ship cho đơn 1 áo
   freeshipFromQty: 2,           // Từ 2 áo trở lên được freeship
   studioPrice: 249000,          // Giá áo tự thiết kế (chữ + ảnh)
   depositRate: 0.5,             // Tỉ lệ cọc trước khi xưởng bấm máy in
   prepayDiscount: 15000,        // Giảm thêm khi khách CK 100%
-  // Điền mã ngân hàng VietQR (VD: "MB", "VCB", "TCB", "ACB", "BIDV", "VPB")
-  // để tự hiện mã QR nhận cọc sau khi khách đặt hàng.
-  bank: { id: "", account: "", name: "" },
+  // Mã ngân hàng VietQR (VCB = Vietcombank) để tự hiện mã QR nhận cọc.
+  bank: { id: "VCB", account: "0331000509896", name: "DU CONG HOANG ANH" },
   // Tùy chọn: dán URL Google Apps Script (Web App) để đơn tự ghi về Google Sheets.
   // Để trống: đơn lưu trên trình duyệt + khách nhấn Zalo gửi mã đơn kèm copy sẵn.
   orderWebhook: "",
